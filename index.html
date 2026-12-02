@@ -209,7 +209,7 @@ const awnM=new THREE.MeshStandardMaterial({map:awnTex,side:THREE.DoubleSide,roug
 const awn=add(new THREE.PlaneGeometry(8.2,1.08),awnM,0,2.95,3.0,shopG);awn.rotation.x=-Math.atan2(1,.4);
 for(let i=0;i<12;i++){const s=add(new THREE.CircleGeometry(.342,18,0,Math.PI),new THREE.MeshStandardMaterial({color:i%2?'#F3E6D2':'#B5522A',side:THREE.DoubleSide,roughness:.9}),-4.1+.342+i*.6833,2.76,3.5,shopG);s.rotation.z=Math.PI;s.scale.y=.6;}
 // 櫥窗框與玻璃
-for(const [w,h,x,y] of [[3.0,.14,-2,.92],[3.0,.14,-2,2.98],[.14,2.2,-3.43,1.95],[.14,2.2,-.57,1.95]])rbox(w,h,.3,.04,woodD,x,y,FZ+.05,shopG);
+for(const [w,h,x,y] of [[3.0,.14,-2,.92],[3.0,.14,-2,2.98],[.14,2.2,-3.43,1.95],[.14,2.2,-.57,1.95]])rbox(w,h,.36,.04,woodD,x,y,FZ+.05,shopG);
 const glassM=new THREE.MeshStandardMaterial({color:'#E8F6FA',transparent:true,opacity:.14,roughness:.05,metalness:.2,depthWrite:false});
 const glass=add(new THREE.PlaneGeometry(2.72,1.98),glassM,-2,1.95,FZ+.04,shopG,false);glass.renderOrder=5;
 const shineM=new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.28,depthWrite:false});
@@ -218,7 +218,7 @@ const shine2=shine.clone();shine2.scale.x=.5;shine2.position.x=-2.5;shopG.add(sh
 // 櫥窗層架
 for(const y of [.98,1.92])box(2.7,.06,.7,woodL,-2,y,FZ-.4,shopG);
 // 門
-for(const [w,h,x,y] of [[1.84,.14,1.4,3.0],[.14,3.0,.53,1.5],[.14,3.0,2.27,1.5]])rbox(w,h,.3,.04,woodD,x,y,FZ+.05,shopG);
+for(const [w,h,x,y] of [[1.84,.14,1.4,3.0],[.14,3.0,.53,1.5],[.14,3.0,2.27,1.5]])rbox(w,h,.36,.04,woodD,x,y,FZ+.05,shopG);
 const door=new THREE.Group();door.position.set(.6,0,FZ);shopG.add(door);
 const doorBody=rbox(1.6,2.92,.12,.04,wood,.8,1.46,0,door);
 add(new THREE.PlaneGeometry(1.1,1.15),new THREE.MeshStandardMaterial({color:'#BFE0EA',roughness:.1,metalness:.2,transparent:true,opacity:.75}),.8,2.15,.065,door);
