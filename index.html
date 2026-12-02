@@ -651,19 +651,32 @@ function santa(parent,x,y,z,s,ry=0,sit=false){const g=new THREE.Group();g.positi
  // 頭
  const h=new THREE.Group();h.position.set(0,by+.88,.02);g.add(h);
  add(new THREE.SphereGeometry(.24,32,24),skinS,0,0,0,h);
- // 鬍子：多球蓬鬆
- for(const [bx,byy,bz,r] of [[0,-.14,.12,.17],[-.12,-.08,.12,.12],[.12,-.08,.12,.12],[-.07,-.24,.1,.12],[.07,-.24,.1,.12],[0,-.3,.08,.11],[-.18,0,.06,.09],[.18,0,.06,.09],[0,-.04,.17,.1]])
+ // 鬍子：長而蓬鬆、往下垂的老爺爺大鬍子
+ for(const [bx,byy,bz,r] of [[0,-.25,.09,.13],[-.14,-.1,.08,.11],[.14,-.1,.08,.11],[-.09,-.27,.1,.13],[.09,-.27,.1,.13],[0,-.32,.09,.14],[-.05,-.42,.07,.11],[.05,-.42,.07,.11],[0,-.52,.04,.09],[-.19,-.02,.05,.09],[.19,-.02,.05,.09],[-.16,-.17,.08,.1],[.16,-.17,.08,.1]])
   add(new THREE.SphereGeometry(r,16,12),fur,bx,byy,bz,h,false);
- // 八字鬍
- for(const sx of [-1,1]){const ms=add(new THREE.CapsuleGeometry(.04,.09,6,10),fur,sx*.07,-.03,.235,h,false);ms.rotation.z=sx*1.2;}
- add(new THREE.SphereGeometry(.05,14,10),M('#F29C93',{roughness:.5}),0,.02,.24,h,false);
- // 眼睛、眉毛、腮紅、眼鏡
- for(const sx of [-1,1]){add(new THREE.SphereGeometry(.03,14,10),boot,sx*.08,.08,.21,h,false).scale.set(1,1.25,.6);
-  add(new THREE.SphereGeometry(.01,8,6),new THREE.MeshBasicMaterial({color:'#fff'}),sx*.08+.01,.095,.228,h,false);
-  const br=add(new THREE.CapsuleGeometry(.022,.06,4,8),fur,sx*.085,.15,.2,h,false);br.rotation.z=Math.PI/2+sx*.2;
-  add(new THREE.CircleGeometry(.05,20),new THREE.MeshBasicMaterial({color:'#FF8FA0',transparent:true,opacity:.6}),sx*.15,.0,.195,h,false).rotation.y=sx*.5;
-  const gl=add(new THREE.TorusGeometry(.055,.008,6,20),M('#C9A24A',{metalness:.8,roughness:.2}),sx*.08,.08,.235,h,false);}
- add(new THREE.BoxGeometry(.05,.008,.008),M('#C9A24A',{metalness:.8}),0,.085,.24,h,false);
+ // 微笑的嘴（藏在鬍子裡）
+ add(new THREE.CircleGeometry(.065,24,Math.PI,Math.PI),M('#A8434E',{side:THREE.DoubleSide}),0,-.075,.25,h,false);
+ add(new THREE.CircleGeometry(.032,16,Math.PI,Math.PI),M('#F08A94',{side:THREE.DoubleSide}),0,-.11,.253,h,false);
+ // 往兩側上翹的八字鬍
+ for(const sx of [-1,1]){const ms=add(new THREE.CapsuleGeometry(.036,.09,6,10),fur,sx*.075,-.035,.25,h,false);ms.rotation.z=-sx*1.25;
+  add(new THREE.SphereGeometry(.03,10,8),fur,sx*.14,-.005,.225,h,false);}
+ // 圓圓紅鼻子
+ add(new THREE.SphereGeometry(.048,16,12),M('#F0958C',{roughness:.45}),0,.005,.25,h,false);
+ for(const sx of [-1,1]){
+  // 瞇瞇笑眼（彎月形）
+  const eye=add(new THREE.TorusGeometry(.034,.011,6,16,Math.PI),M('#2A1A14'),sx*.08,.065,.232,h,false);
+  // 眼角笑紋
+  for(const k of [-1,1]){const w=add(new THREE.BoxGeometry(.03,.005,.005),M('#D9A28C'),sx*.135,.07+k*.012,.205,h,false);w.rotation.z=sx*k*.4;w.rotation.y=sx*.5;}
+  // 下垂的濃眉
+  const br=add(new THREE.CapsuleGeometry(.024,.065,4,8),fur,sx*.085,.155,.205,h,false);br.rotation.z=Math.PI/2+sx*.25;
+  add(new THREE.SphereGeometry(.022,8,6),fur,sx*.14,.135,.19,h,false);
+  // 紅潤臉頰
+  add(new THREE.SphereGeometry(.055,14,10),M('#F5A3A0',{roughness:.7,transparent:true,opacity:.75}),sx*.14,.005,.175,h,false).scale.set(1,.7,.4);
+  // 金框圓眼鏡（戴在鼻樑下方一點）
+  add(new THREE.TorusGeometry(.052,.006,6,20),M('#C9A24A',{metalness:.8,roughness:.2}),sx*.08,.06,.25,h,false);}
+ add(new THREE.BoxGeometry(.05,.006,.006),M('#C9A24A',{metalness:.8}),0,.065,.255,h,false);
+ // 兩側白髮
+ for(const sx of [-1,1])add(new THREE.SphereGeometry(.09,12,10),fur,sx*.21,.02,-.03,h,false).scale.set(.7,1.1,1);
  // 帽子：彎曲尾巴＋毛球
  furRing(.22,.055,.13,h,24);
  const hat=new THREE.Group();hat.position.y=.14;h.add(hat);
@@ -725,7 +738,7 @@ for(const [x,c] of [[1.25,redM],[3.35,M('#2EB872')]]){const g=new THREE.Group();
  rbox(.2,.36,.08,.04,c,0,-.18,0,g);rbox(.24,.1,.1,.04,c,.06,-.38,0,g);rbox(.24,.09,.1,.04,furW,0,0,0,g);}
 function updXmas2(T){
  eavePts.forEach((p,i)=>{const k=.3+.7*Math.max(0,Math.sin(T*3+i*.9));_lc.copy(eaveCols[i%5]).multiplyScalar(k*(1+night*1.3));eaveLights.setColorAt(i,_lc);});eaveLights.instanceColor.needsUpdate=true;
- const w=Math.sin(T*3.2);santas.forEach((sn,i)=>{sn.arms[1].rotation.z=1.9+w*.45;sn.arms[1].rotation.x=-.2;sn.h.rotation.z=Math.sin(T*1.4+i)*.1;});}
+ const w=Math.sin(T*1.8);santas.forEach((sn,i)=>{sn.arms[1].rotation.z=1.75+w*.3;sn.arms[1].rotation.x=-.2;sn.h.rotation.z=Math.sin(T*.9+i)*.06;sn.h.rotation.x=.08+Math.sin(T*1.1+i)*.04;});}
 
 // ---------- 視角 ----------
 const VIEWS={
