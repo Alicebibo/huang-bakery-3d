@@ -24,11 +24,18 @@ body.night header{background:rgba(30,36,70,.75)}body.night header h1{color:#FFF1
 .tools button.on{background:linear-gradient(180deg,#E27D4E,#C2552A);color:#fff;box-shadow:0 5px 0 #8E3A16,0 10px 16px rgba(142,58,22,.3);}
 #hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:4;background:rgba(74,42,24,.82);color:#FFF3D6;font-size:15px;font-weight:700;padding:9px 18px;border-radius:999px;white-space:nowrap;transition:opacity .6s;pointer-events:none;}
 #shop{position:fixed;left:16px;bottom:16px;z-index:5;width:290px;border-radius:20px;background:rgba(255,250,240,.95);padding:14px 16px;box-shadow:0 6px 0 #D9B279,0 14px 24px rgba(80,50,20,.25);font-size:15px;line-height:1.6;transition:transform .35s;}
-#shop b{display:block;font-size:17px;font-weight:900;margin-bottom:2px;}
+#shop .hd{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;cursor:pointer;font-size:17px;font-weight:900;color:#4A2A18;}
+#shop .hd:focus-visible{outline:3px solid #C2552A;outline-offset:4px;border-radius:10px}
+#shop .tg{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:900;color:#fff;letter-spacing:1px;background:linear-gradient(180deg,#E27D4E,#C2552A);box-shadow:0 3px 0 #8E3A16;transition:transform .15s}
+#shop .hd:active .tg{transform:translateY(2px);box-shadow:0 1px 0 #8E3A16}
+#shop .rows{margin-top:6px}
+#shop.min .rows{display:none}
+#shop.min{padding-block:10px}
+#shop.min .tg{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#shop.min .tg{animation:none}}
 #shop .row{display:flex;gap:6px}
 #shop a{color:#C2552A;font-weight:900;text-decoration:none}
-#shop .tg{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#8A5A2E;}
-#shop.min{transform:translateY(calc(100% - 44px))}
 #shop{transition:transform .35s,opacity .3s}
 body.pop #shop{opacity:0;transform:translateY(30px);pointer-events:none}
 body.pop #hint{opacity:0!important}
@@ -66,11 +73,12 @@ body.pop #hint{opacity:0!important}
  <button id="nightBtn">🌙 夜晚</button>
 </div>
 <div id="hint">👆 拖曳旋轉・雙指或滾輪縮放・點麵包看介紹</div>
-<div id="shop"><button class="tg" aria-label="收合">▾</button>
- <b>📍 店家資訊</b>
+<div id="shop"><button class="hd" id="shopHd" aria-expanded="true"><span>📍 店家資訊</span><span class="tg" id="shopTg">收合 ▾</span></button>
+ <div class="rows">
  <div class="row">🏠 <span>彰化縣和美鎮永樂路 70 號　<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%BD%B0%E5%8C%96%E7%B8%A3%E5%92%8C%E7%BE%8E%E9%8E%AE%E6%B0%B8%E6%A8%82%E8%B7%AF70%E8%99%9F">地圖</a></span></div>
  <div class="row">🕑 <span>下午 2 點開始營業・每週六、日店休</span></div>
  <div class="row">☎ <a href="tel:047564746">04-756-4746</a></div>
+</div>
 </div>
 <div id="panel"><button class="x" aria-label="關閉">✕</button><img id="pImg" alt=""><div><h2 id="pName"></h2><span class="tag" id="pTag"></span><p id="pDesc"></p></div></div>
 <div id="bubble" class="bubble"></div><div id="bubble2" class="bubble"></div><div id="bubble3" class="bubble"></div>
@@ -513,8 +521,12 @@ function updClerk(T){const c=T%5,wave=c<1.8?Math.sin(c/1.8*Math.PI):0;
 const VIEWS={
  front:{p:[11,7.2,15.5],t:[0,1.9,0],tP:[-.6,1.7,.6],min:4,max:50,fov:40,fovP:40},
  window:{p:[-2,1.72,6.4],t:[-2,1.8,2],min:1.5,max:34,fov:40,fovP:52},
- inside:{p:[3.3,2.6,2.0],t:[-.9,1.4,-3.6],tP:[.9,1.5,-3.4],min:.6,max:9,fov:64,fovP:82},
+ inside:{p:[.4,2.8,6.5],t:[0,1.45,-2.0],tP:[.6,1.5,-2.2],min:1,max:13,fov:52,fovP:74},
 };
+// 娃娃屋剖面：走進店裡時隱藏前牆與門口人物
+const frontParts=shopG.children.filter(o=>o.position.z>=FZ-.45);
+const outdoorParts=[...scene.children.filter(o=>o.isGroup&&o.position.z>2.6&&Math.abs(o.position.x)<5.2),leash];
+let cutState=false;function setCut(c){if(c===cutState)return;cutState=c;[...frontParts,...outdoorParts].forEach(o=>o.visible=!c);}
 let curView='front';const viewFov=n=>camera.aspect<1?VIEWS[n].fovP:VIEWS[n].fov;
 let tween=null,doorTarget=0,night=0,nightTarget=0;
 function fit(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;if(!tween)camera.fov=viewFov(curView);camera.updateProjectionMatrix();}
@@ -529,7 +541,7 @@ function goView(name,instant=false){const v=VIEWS[name];const k=name==='front'?p
  if(instant){camera.fov=f1;camera.updateProjectionMatrix();camera.position.copy(pp);controls.target.copy(tp);controls.minDistance=v.min;controls.maxDistance=v.max;return;}
  controls.autoRotate=false;
  // 從外面走進店裡：先經過門口
- const via=name==='inside'&&camera.position.z>2.6?new THREE.Vector3(1.4,1.8,5.2):null;
+ const via=null;
  tween={t:0,s:performance.now(),dur:name==='inside'?2.2:1.4,p0:camera.position.clone(),t0:controls.target.clone(),p1:pp,t1:tp,via,v,f0:camera.fov,f1};}
 document.querySelectorAll('.tools [data-v]').forEach(b=>b.onclick=()=>goView(b.dataset.v));
 goView('front',true);
@@ -540,7 +552,7 @@ nightBtn.onclick=()=>{nightTarget=nightTarget?0:1;document.body.classList.toggle
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,hovered=null;
 const panel=document.getElementById('panel');
 function pick(e){const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
- const hits=ray.intersectObjects([...clickables,doorBody],false);return hits.length?hits[0].object:null;}
+ const hits=ray.intersectObjects([...clickables,doorBody],false).filter(h=>h.object.visible);return hits.length?hits[0].object:null;}
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const o=pick(e);hovered=o&&breads.includes(o)?o:null;canvas.style.cursor=o?'pointer':'grab';});
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;const o=pick(e);
@@ -551,8 +563,9 @@ canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.
  if(breads.includes(o))o.userData.pop=1;hint.style.opacity=0;});
 controls.addEventListener('start',()=>{controls.autoRotate=false;tween=null;});
 panel.querySelector('.x').onclick=()=>(panel.classList.remove('show'),document.body.classList.remove('pop'));
-const shop=document.getElementById('shop');shop.querySelector('.tg').onclick=()=>{shop.classList.toggle('min');shop.querySelector('.tg').textContent=shop.classList.contains('min')?'▴':'▾';};
-if(innerWidth<640)shop.querySelector('.tg').click();
+const shop=document.getElementById('shop'),shopHd=document.getElementById('shopHd'),shopTg=document.getElementById('shopTg');
+shopHd.onclick=()=>{const m=shop.classList.toggle('min');shopTg.textContent=m?'展開 ▴':'收合 ▾';shopHd.setAttribute('aria-expanded',String(!m));};
+if(innerWidth<640)shopHd.click();
 const hint=document.getElementById('hint');setTimeout(()=>hint.style.opacity=0,9000);
 
 // ---------- 動畫 ----------
@@ -566,7 +579,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(tween.t>=1){controls.minDistance=tween.v.min;controls.maxDistance=tween.v.max;tween=null;}}
  controls.update();
  door.rotation.y+=(doorTarget-door.rotation.y)*Math.min(1,dt*5);
- openSign.rotation.z=Math.sin(T*2.2)*.12;updGirl(T);updBoy(T,dt);updClerk(T);
+ openSign.rotation.z=Math.sin(T*2.2)*.12;updGirl(T);updBoy(T,dt);updClerk(T);setCut(curView==='inside'&&(!tween||tween.t>.55));
  clouds.rotation.y=T*.02;clouds.children.forEach((c,i)=>c.position.y+=Math.sin(T*.6+i)*.002);
  for(const s of smoke){const u=(T*.25+s.userData.o)%1;s.position.set(2.6+Math.sin(u*6+s.userData.o*9)*.25+u*.6,6+u*2.6,-3.4-u*.3);s.scale.setScalar(.5+u*1.6);s.material.opacity=(1-u)*.75*(1-night*.5);}
  for(const b of breads){const ud=b.userData;ud.hover+=((b===hovered?1:0)-ud.hover)*Math.min(1,dt*10);ud.pop=Math.max(0,(ud.pop||0)-dt*2.5);
