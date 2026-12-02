@@ -610,12 +610,12 @@ for(const sx of [-1,1]){add(new THREE.SphereGeometry(.026,10,8),M('#2A1A12',{rou
  add(new THREE.SphereGeometry(.035,10,8),M('#FFA0A8',{roughness:.9,transparent:true,opacity:.6}),sx*.115,-.06,.15,cHead,false).scale.set(1,.55,.35);
  add(new THREE.SphereGeometry(.018,8,6),M('#FFD24A',{metalness:.8,roughness:.2}),sx*.19,-.06,.0,cHead,false);}
 const lips=add(new THREE.SphereGeometry(.028,12,8),M('#D2283C',{roughness:.35}),0,-.085,.17,cHead,false);lips.scale.set(1.2,.5,.5);
-// 手臂：右手揮手打招呼，左手扶櫃台
+// 手臂：雙手扶櫃台
 const cArms=[-1,1].map(sx=>{const g=new THREE.Group();g.position.set(sx*.18,1.52,0);clerk.add(g);
  add(new THREE.SphereGeometry(.055,10,8),M('#fff',{map:stripeTop}),0,0,0,g);add(new THREE.CylinderGeometry(.036,.032,.42,10),skin,0,-.22,0,g);add(new THREE.SphereGeometry(.042,10,8),skin,0,-.44,0,g);return g;});
 const bubble3=document.getElementById('bubble3');const lines3=['歡迎光臨～','今天想吃什麼呢？','慢慢挑喔！','推薦你法國乳酪球～'];
 function updClerk(T){const c=T%5,wave=c<1.8?Math.sin(c/1.8*Math.PI):0;
- cArms[1].rotation.set(-.25*wave,0,wave*2.3+Math.sin(T*10)*.25*wave);cArms[0].rotation.set(-.5,0,-.15);
+ cArms[1].rotation.set(-.5,0,.15);cArms[0].rotation.set(-.5,0,-.15);
  cHead.rotation.z=Math.sin(T*1.1)*.07;cHead.rotation.y=Math.sin(T*.6)*.15;clerk.position.y=.1+Math.sin(T*2)*.005;
  const v=cHead.getWorldPosition(_wp).add(new THREE.Vector3(0,.45,0)).project(camera);
  if(curView==='inside'&&!tween&&v.z<1&&Math.abs(v.x)<.95&&v.y<.9){bubble3.style.left=Math.min(innerWidth-95,Math.max(95,(v.x+1)/2*innerWidth))+'px';bubble3.style.top=(1-v.y)/2*innerHeight+'px';
