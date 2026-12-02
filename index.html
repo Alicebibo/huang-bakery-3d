@@ -180,10 +180,10 @@ const brickTex=canvasTex(256,96,(g,w,h)=>{g.fillStyle='#E6CFAE';g.fillRect(0,0,w
 brickTex.wrapS=THREE.RepeatWrapping;brickTex.repeat.set(2.2,1);
 box(.6,3,.2,wallM,-3.7,1.5,FZ,shopG);
 box(2.8,.9,.2,M('#fff',{map:brickTex}),-2,.45,FZ,shopG);
-box(1.2,3,.2,wallM,0,1.5,FZ,shopG);
-box(1.8,3,.2,wallM,3.1,1.5,FZ,shopG);
+box(1.16,3,.2,wallM,-.02,1.5,FZ,shopG);
+box(1.76,3,.2,wallM,3.12,1.5,FZ,shopG);
 box(W,1.2,.2,wallM,0,3.6,FZ,shopG);
-box(1.8,.9,.04,M('#fff',{map:brickTex}),3.1,.45,FZ+.12,shopG);
+box(1.76,.9,.04,M('#fff',{map:brickTex}),3.12,.45,FZ+.12,shopG);
 // 屋頂
 rbox(8.9,.42,D+.9,.12,M('#7A4A28'),0,4.4,ZC,shopG);
 rbox(9.2,.16,D+1.2,.06,M('#5A3418'),0,4.66,ZC,shopG);
@@ -219,8 +219,8 @@ const shine2=shine.clone();shine2.scale.x=.5;shine2.position.x=-2.5;shopG.add(sh
 for(const y of [.98,1.92])box(2.7,.06,.7,woodL,-2,y,FZ-.4,shopG);
 // 門
 for(const [w,h,x,y] of [[1.84,.14,1.4,3.0],[.14,3.0,.53,1.5],[.14,3.0,2.27,1.5]])rbox(w,h,.36,.04,woodD,x,y,FZ+.05,shopG);
-const door=new THREE.Group();door.position.set(.6,0,FZ);shopG.add(door);
-const doorBody=rbox(1.6,2.92,.12,.04,wood,.8,1.46,0,door);
+const door=new THREE.Group();door.position.set(.62,0,FZ+.02);shopG.add(door);
+const doorBody=rbox(1.56,2.92,.12,.04,wood,.79,1.46,0,door);
 add(new THREE.PlaneGeometry(1.1,1.15),new THREE.MeshStandardMaterial({color:'#BFE0EA',roughness:.1,metalness:.2,transparent:true,opacity:.75}),.8,2.15,.065,door);
 box(1.15,.06,.04,woodD,.8,1.55,.07,door);box(1.15,.06,.04,woodD,.8,2.75,.07,door);
 const panelL=new THREE.Mesh(new THREE.BoxGeometry(1.1,.9,.03),M('#93592F'));panelL.position.set(.8,.75,.07);door.add(panelL);
@@ -776,6 +776,7 @@ const VIEWS={
  inside:{p:[.45,1.62,2.0],t:[.55,1.48,1.1],tP:[.45,1.48,1.1],min:.3,max:2.2,fov:68,fovP:86},
 };
 // 娃娃屋剖面：走進店裡時隱藏前牆與門口人物
+door.traverse(c=>{if(c.isMesh)c.castShadow=false;});
 const frontParts=shopG.children.filter(o=>o.position.z>=FZ-.45||o.userData.front);
 const outdoorParts=[...scene.children.filter(o=>o.isGroup&&o.position.z>2.6&&Math.abs(o.position.x)<5.2),leash];
 let cutState=false;function setCut(c){if(c===cutState)return;cutState=c;[...frontParts,...outdoorParts].forEach(o=>o.visible=!c);}
@@ -787,7 +788,7 @@ const portraitK=()=>camera.aspect<1?Math.min(2.5,1.38/Math.sqrt(camera.aspect)):
 function goView(name,instant=false){const v=VIEWS[name];const k=name==='front'?portraitK():1;
  const tp=new THREE.Vector3(...(camera.aspect<1&&v.tP?v.tP:v.t)),pp=new THREE.Vector3(...v.p).sub(tp).multiplyScalar(k).add(tp);
  controls.minDistance=Math.min(v.min,controls.minDistance);controls.maxDistance=50;
- doorTarget=name==='inside'?-1.45:0;
+ doorTarget=name==='inside'?-1.22:0;
  curView=name;const f1=viewFov(name);
  document.querySelectorAll('.tools [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===name));
  if(shopReady){const m=shop.classList.contains('min');if(name!=='front'&&!m){shopAuto=true;shopHd.click();}else if(name==='front'&&m&&shopAuto){shopAuto=false;shopHd.click();}}
@@ -812,7 +813,7 @@ canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const o=pick(e);hovered=o&&breads.includes(o)?o:null;canvas.style.cursor=o?'pointer':'grab';});
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;const o=pick(e);
  if(!o){(panel.classList.remove('show'),document.body.classList.remove('pop'));return;}
- if(o.userData.door){if(curView!=='inside'){doorTarget=-1.45;goView('inside');}else goView('front');return;}
+ if(o.userData.door){if(curView!=='inside'){doorTarget=-1.22;goView('inside');}else goView('front');return;}
  const b=BREADS[o.userData.key];document.getElementById('pImg').src=IMG[o.userData.key];document.getElementById('pName').textContent=b.name;
  document.getElementById('pTag').textContent=b.tag;document.getElementById('pDesc').textContent=b.desc;panel.classList.add('show');document.body.classList.add('pop');
  if(breads.includes(o))o.userData.pop=1;hint.style.opacity=0;});
@@ -834,7 +835,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(tween.t>=1){if(curView==='inside'){swayOn=true;swayBase.copy(camera.position);swayT0=T;}controls.minDistance=tween.v.min;controls.maxDistance=tween.v.max*(curView==='front'?portraitK():1);tween=null;}}
  controls.update();
  door.rotation.y+=(doorTarget-door.rotation.y)*Math.min(1,dt*5);
- openSign.rotation.z=Math.sin(T*2.2)*.12;updGirl(T);updBoy(T,dt);updClerk(T);updXmas2(T);updDecor();setCut(curView==='inside'&&!!tween&&tween.t>.45);if(swayOn&&curView==='inside'&&!tween){const u=T-swayT0,e=Math.min(1,u/2);const off=new THREE.Vector3().subVectors(swayBase,controls.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.sin(u*.32)*.3*e);camera.position.copy(controls.target).add(off);camera.position.y=swayBase.y+Math.sin(u*.9)*.015*e;}{const fi=curView==='inside'&&(!tween||tween.t>.5);inSpot.intensity+=((fi?14:0)-inSpot.intensity)*Math.min(1,dt*3);scene.fog.near+=((fi?14:900)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((fi?40:1000)-scene.fog.far)*Math.min(1,dt*3);}{const hideWalk=curView!=='front'&&(!tween||tween.t>.3);boy.visible=dog.visible=leash.visible=!hideWalk&&!cutState;}
+ openSign.rotation.z=Math.sin(T*2.2)*.12*Math.max(0,1+door.rotation.y/.3);updGirl(T);updBoy(T,dt);updClerk(T);updXmas2(T);updDecor();setCut(curView==='inside'&&!!tween&&tween.t>.45);if(swayOn&&curView==='inside'&&!tween){const u=T-swayT0,e=Math.min(1,u/2);const off=new THREE.Vector3().subVectors(swayBase,controls.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.sin(u*.32)*.3*e);camera.position.copy(controls.target).add(off);camera.position.y=swayBase.y+Math.sin(u*.9)*.015*e;}{const fi=curView==='inside'&&(!tween||tween.t>.5);inSpot.intensity+=((fi?14:0)-inSpot.intensity)*Math.min(1,dt*3);scene.fog.near+=((fi?14:900)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((fi?40:1000)-scene.fog.far)*Math.min(1,dt*3);}{const hideWalk=curView!=='front'&&(!tween||tween.t>.3);boy.visible=dog.visible=leash.visible=!hideWalk&&!cutState;}
  cloudList.forEach(c=>{c.g.position.y=c.y+Math.sin(T*.8+c.ph)*.3;const dC=c.g.getWorldPosition(_wp).distanceTo(camera.position),dS=camera.position.distanceTo(controls.target)+2;c.f+=((dC<dS?0:1)-c.f)*Math.min(1,dt*5);c.g.scale.setScalar(c.s*c.f);c.g.visible=c.f>.02;c.g.lookAt(camera.position.x,c.g.getWorldPosition(_wp).y,camera.position.z);const sq=1+Math.sin(T*1.6+c.ph)*.04;c.body.scale.set(sq,2-sq,1);});cloudM.color.setScalar(1-night*.5);cloudM.emissiveIntensity=.55-night*.45;
  for(const s of smoke){const u=(T*.25+s.userData.o)%1;s.position.set(2.6+Math.sin(u*6+s.userData.o*9)*.25+u*.6,6+u*2.6,-3.4-u*.3);s.scale.setScalar(.5+u*1.6);s.material.opacity=(1-u)*.75*(1-night*.5);}
  for(const b of breads){const ud=b.userData;ud.hover+=((b===hovered?1:0)-ud.hover)*Math.min(1,dt*10);ud.pop=Math.max(0,(ud.pop||0)-dt*2.5);
