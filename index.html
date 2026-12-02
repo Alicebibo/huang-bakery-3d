@@ -2,9 +2,9 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>黃家手感烘焙 3D 小店</title>
-<meta name="description" content="走進黃家手感烘焙的 3D 聖誕小店：轉一轉、看櫥窗、點麵包看介紹。彰化縣和美鎮永樂路 70 號・下午 2 點開門・每週六、日店休・04-756-4746">
+<meta name="description" content="走進黃家手感烘焙的 3D 小店：轉一轉、看櫥窗、點麵包看介紹。彰化縣和美鎮永樂路 70 號・下午 2 點開門・每週六、日店休・04-756-4746">
 <meta property="og:type" content="website">
-<meta property="og:title" content="黃家手感烘焙 3D 聖誕小店">
+<meta property="og:title" content="黃家手感烘焙 3D 小店">
 <meta property="og:description" content="轉一轉、看櫥窗、走進店裡，點麵包看介紹｜彰化和美・下午 2 點開門">
 <meta property="og:url" content="https://alicebibo.github.io/huang-bakery-3d/">
 <meta property="og:image" content="https://alicebibo.github.io/huang-bakery-3d/og.jpg">
@@ -256,8 +256,8 @@ for(const x of [-2.55,2.55])box(.12,3.1,.6,woodD,x,1.55,0,rack);
 for(const y of [.85,1.7,2.55])box(5.1,.08,.6,woodL,0,y,0,rack);
 // 櫃台
 rbox(2.6,1.05,.95,.06,M('#B07A48'),2.3,.53,-2.2,shopG);rbox(2.8,.1,1.1,.03,M('#FFF1DC'),2.3,1.1,-2.2,shopG);
-rbox(.5,.32,.4,.05,M('#E27D4E'),3.3,1.31,-2.4,shopG);box(.42,.06,.18,M('#3A2210'),3.3,1.5,-2.45,shopG);
-add(new THREE.CylinderGeometry(.42,.42,.04,28),M('#FFFFFF',{roughness:.4}),1.4,1.3,-2.1,shopG);add(new THREE.CylinderGeometry(.06,.14,.15,16),M('#FFFFFF',{roughness:.4}),1.4,1.2,-2.1,shopG);
+rbox(.5,.32,.4,.05,M('#E27D4E'),1.35,1.31,-2.4,shopG);box(.42,.06,.18,M('#3A2210'),1.35,1.5,-2.45,shopG);
+add(new THREE.CylinderGeometry(.42,.42,.04,28),M('#FFFFFF',{roughness:.4}),3.25,1.3,-2.1,shopG);add(new THREE.CylinderGeometry(.06,.14,.15,16),M('#FFFFFF',{roughness:.4}),3.25,1.2,-2.1,shopG);
 // 牆上海報
 const posterTex=canvasTex(300,400,(g,w,h)=>{g.fillStyle='#FFE9A8';g.fillRect(0,0,w,h);g.fillStyle='#4A2A18';g.textAlign='center';
  g.font='900 54px "Noto Sans TC"';g.fillText('今日現烤',w/2,90);g.font='700 30px "Noto Sans TC"';g.fillStyle='#8A5A2E';g.fillText('下午 2 點開門',w/2,150);
@@ -276,22 +276,29 @@ function bread(key,maxW,maxH,x,y,z,parent=shopG){const t=tex[key],a=t.image.heig
 const shelfIt=[['cran','cheese','pist','bagel_sesame'],['bagel_straw','blueberry','choco','cran'],['cake','pist','cheese','blueberry']];
 shelfIt.forEach((row,r)=>row.forEach((k,i)=>bread(k,.86,.72,-2.65+i*1.23,[.9,1.75,2.6][r],-4.72)));
 // 櫃台：蛋糕架上的古早味蛋糕、托盤上的巧克力麵包
-bread('cake',.62,.6,1.4,1.32,-2.1);
+bread('cake',.55,.5,3.25,1.32,-2.1);
 // 中央圓形展示桌
 add(new THREE.CylinderGeometry(.9,.9,.08,32),M('#C98F5C'),-1.3,.95,-2.0,shopG);add(new THREE.CylinderGeometry(.12,.3,.9,16),M('#8E5A32'),-1.3,.47,-2.0,shopG);
 add(new THREE.CylinderGeometry(.5,.5,.06,28),M('#FFF1DC'),-1.3,1.02,-2.0,shopG);
 bread('pist',.6,.55,-1.75,1.0,-1.75);bread('bagel_sesame',.55,.5,-.85,1.0,-1.8);bread('blueberry',.5,.5,-1.3,1.05,-2.3);bread('cran',.62,.5,-1.3,.99,-1.45);
 // ---------- 店內擺設 ----------
+const inSpot=new THREE.SpotLight('#FFE2B8',0,16,Math.PI/2.6,.6,1.2);inSpot.position.set(-1.5,4.0,1.2);inSpot.target.position.set(1.2,0,-2.8);
+inSpot.castShadow=true;inSpot.shadow.mapSize.set(1024,1024);inSpot.shadow.bias=-.0006;inSpot.shadow.normalBias=.04;shopG.add(inSpot,inSpot.target);
+// 後牆下緣與角落的暗部（模擬環境遮蔽）
+{const aoTex=canvasTex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'rgba(90,50,20,.35)');gr.addColorStop(.5,'rgba(90,50,20,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+ const aoM=new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false});
+ add(new THREE.PlaneGeometry(W-.45,2.2),aoM,0,1.1,ZC-D/2+.23,shopG,false);
+ for(const sx of [-1,1]){const pl=add(new THREE.PlaneGeometry(D-.4,2.2),aoM,sx*(W/2-.23),1.1,ZC,shopG,false);pl.rotation.y=-sx*Math.PI/2;}}
 const BZ=ZC-D/2+.22; // 後牆內側
 // 後牆右半邊刷成鼠尾草綠，掛黑板菜單
-box(3.0,2.9,.02,M('#B9CBA8',{roughness:.9}),2.3,2.65,BZ+.02,shopG);
+box(3.0,2.9,.02,M('#B9CBA8',{roughness:.9}),2.45,2.65,BZ+.02,shopG);
 const menuTex=canvasTex(640,440,(g,w,h)=>{g.fillStyle='#8E5A32';g.fillRect(0,0,w,h);g.fillStyle='#34423A';rr(g,18,18,w-36,h-36,14);g.fill();
  g.textAlign='center';g.fillStyle='#FFE9A8';g.font='700 76px Caveat';g.fillText('~ Menu ~',w/2,96);
  g.font='700 30px "Noto Sans TC"';g.fillStyle='#F6EEDC';
  const it=['法式修酪','法國乳酪球','戀戀開心果','芝麻貝果','草莓貝果','藍莓乳酪餐包','歐式巧克力麵包','古早味蛋糕'];
  it.forEach((t,i)=>{const x=i<4?190:450,y=160+(i%4)*64;g.fillText('✿ '+t,x,y);});
  g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([10,10]);g.lineWidth=3;g.beginPath();g.moveTo(320,140);g.lineTo(320,390);g.stroke();});
-add(new THREE.PlaneGeometry(2.2,1.5),new THREE.MeshStandardMaterial({map:menuTex,roughness:.9}),2.3,2.75,BZ+.04,shopG,false);
+add(new THREE.PlaneGeometry(2.2,1.5),new THREE.MeshStandardMaterial({map:menuTex,roughness:.9}),2.6,3.0,BZ+.04,shopG,false);
 // 層架頂上的小盆栽
 for(const x of [-3.0,-1.6,-.2,1.2]){const g=new THREE.Group();g.position.set(x,3.15,ZC-D/2+.55);shopG.add(g);
  add(new THREE.CylinderGeometry(.13,.1,.2,12),M(['#E27D4E','#FFF1DC','#7FA37A','#F2C14E'][Math.round((x+3)/1.4)%4]),0,.1,0,g);
@@ -596,7 +603,7 @@ function updBoy(T,dt){const s=(T*SP)%(2*LEN),dir=s<LEN?1:-1;boy.position.x=s<LEN
 }
 
 // ---------- 時髦女店員（櫃台後方） ----------
-const clerk=new THREE.Group();clerk.position.set(2.45,.1,-2.95);clerk.rotation.y=.25;shopG.add(clerk);
+const clerk=new THREE.Group();clerk.position.set(1.85,.1,-2.95);clerk.rotation.y=.35;shopG.add(clerk);
 const darkM=M('#2B2B33',{roughness:.7}),berM=M('#C8283C',{roughness:.8}),hair2M=M('#3A2418',{roughness:.6});
 const stripeTop=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#FFFFFF';g.fillRect(0,0,w,h);g.fillStyle='#24345C';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,7);});
 stripeTop.wrapS=stripeTop.wrapT=THREE.RepeatWrapping;stripeTop.repeat.set(3,3);
@@ -628,8 +635,8 @@ const bubble3=document.getElementById('bubble3');const lines3=['歡迎光臨～'
 function updClerk(T){const c=T%5,wave=c<1.8?Math.sin(c/1.8*Math.PI):0;
  cArms[1].rotation.set(-.5,0,.15);cArms[0].rotation.set(-.5,0,-.15);
  cHead.rotation.z=Math.sin(T*1.1)*.07;cHead.rotation.y=Math.sin(T*.6)*.15;clerk.position.y=.1+Math.sin(T*2)*.005;
- const v=cHead.getWorldPosition(_wp).add(new THREE.Vector3(0,.45,0)).project(camera);
- if(curView==='inside'&&!tween&&v.z<1&&Math.abs(v.x)<.95&&v.y<.9){bubble3.style.left=Math.min(innerWidth-95,Math.max(95,(v.x+1)/2*innerWidth))+'px';bubble3.style.top=(1-v.y)/2*innerHeight+'px';
+ const v=cHead.getWorldPosition(_wp).add(new THREE.Vector3(0,.42,0)).project(camera);const near=camera.position.distanceTo(cHead.getWorldPosition(_b))<3.2;
+ if(curView==='inside'&&!tween&&!near&&v.z<1&&Math.abs(v.x)<.95&&v.y<.9){bubble3.style.left=Math.min(innerWidth-95,Math.max(95,(v.x+1)/2*innerWidth))+'px';bubble3.style.top=(1-v.y)/2*innerHeight+'px';
   const want=lines3[Math.floor(T/5)%lines3.length];if(bubble3.textContent!==want)bubble3.textContent=want;bubble3.style.opacity=1;}else bubble3.style.opacity=0;}
 
 // ---------- 聖誕老公公娃娃與更多聖誕裝飾 ----------
@@ -755,7 +762,7 @@ function updXmas2(T){
 const VIEWS={
  front:{p:[11,7.2,15.5],t:[0,1.9,0],tP:[-.6,1.7,.6],min:4,max:30,fov:40,fovP:40},
  window:{p:[-2,1.72,6.4],t:[-2,1.8,2],min:1.5,max:34,fov:40,fovP:52},
- inside:{p:[-3.0,2.55,4.6],t:[1.1,1.3,-2.6],tP:[1.4,1.3,-2.2],min:1,max:13,fov:55,fovP:78},
+ inside:{p:[-3.0,2.55,4.6],t:[1.1,1.3,-2.6],tP:[1.4,1.3,-2.2],min:4.5,max:11,fov:55,fovP:78},
 };
 // 娃娃屋剖面：走進店裡時隱藏前牆與門口人物
 const frontParts=shopG.children.filter(o=>o.position.z>=FZ-.45||o.userData.front);
@@ -816,7 +823,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
   if(tween.t>=1){if(curView==='inside'){swayOn=true;swayBase.copy(camera.position);swayT0=T;}controls.minDistance=tween.v.min;controls.maxDistance=tween.v.max*(curView==='front'?portraitK():1);tween=null;}}
  controls.update();
  door.rotation.y+=(doorTarget-door.rotation.y)*Math.min(1,dt*5);
- openSign.rotation.z=Math.sin(T*2.2)*.12;updGirl(T);updBoy(T,dt);updClerk(T);updXmas2(T);updDecor();setCut(curView==='inside'&&(!tween||tween.t>.55));if(swayOn&&curView==='inside'&&!tween){const u=T-swayT0,e=Math.min(1,u/2);const off=new THREE.Vector3().subVectors(swayBase,controls.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.sin(u*.32)*.32*e);camera.position.copy(controls.target).add(off);camera.position.y=swayBase.y+Math.sin(u*.45)*.25*e;}{const fi=curView==='inside'&&(!tween||tween.t>.5);scene.fog.near+=((fi?9:900)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((fi?24:1000)-scene.fog.far)*Math.min(1,dt*3);}{const hideWalk=curView!=='front'&&(!tween||tween.t>.3);boy.visible=dog.visible=leash.visible=!hideWalk&&!cutState;}
+ openSign.rotation.z=Math.sin(T*2.2)*.12;updGirl(T);updBoy(T,dt);updClerk(T);updXmas2(T);updDecor();setCut(curView==='inside'&&(!tween||tween.t>.55));if(swayOn&&curView==='inside'&&!tween){const u=T-swayT0,e=Math.min(1,u/2);const off=new THREE.Vector3().subVectors(swayBase,controls.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.sin(u*.32)*.42*e);camera.position.copy(controls.target).add(off);camera.position.y=swayBase.y+Math.sin(u*.45)*.25*e;}{const fi=curView==='inside'&&(!tween||tween.t>.5);inSpot.intensity+=((fi?14:0)-inSpot.intensity)*Math.min(1,dt*3);scene.fog.near+=((fi?9:900)-scene.fog.near)*Math.min(1,dt*3);scene.fog.far+=((fi?24:1000)-scene.fog.far)*Math.min(1,dt*3);}{const hideWalk=curView!=='front'&&(!tween||tween.t>.3);boy.visible=dog.visible=leash.visible=!hideWalk&&!cutState;}
  cloudList.forEach(c=>{c.g.position.y=c.y+Math.sin(T*.8+c.ph)*.3;const dC=c.g.getWorldPosition(_wp).distanceTo(camera.position),dS=camera.position.distanceTo(controls.target)+2;c.f+=((dC<dS?0:1)-c.f)*Math.min(1,dt*5);c.g.scale.setScalar(c.s*c.f);c.g.visible=c.f>.02;c.g.lookAt(camera.position.x,c.g.getWorldPosition(_wp).y,camera.position.z);const sq=1+Math.sin(T*1.6+c.ph)*.04;c.body.scale.set(sq,2-sq,1);});cloudM.color.setScalar(1-night*.5);cloudM.emissiveIntensity=.55-night*.45;
  for(const s of smoke){const u=(T*.25+s.userData.o)%1;s.position.set(2.6+Math.sin(u*6+s.userData.o*9)*.25+u*.6,6+u*2.6,-3.4-u*.3);s.scale.setScalar(.5+u*1.6);s.material.opacity=(1-u)*.75*(1-night*.5);}
  for(const b of breads){const ud=b.userData;ud.hover+=((b===hovered?1:0)-ud.hover)*Math.min(1,dt*10);ud.pop=Math.max(0,(ud.pop||0)-dt*2.5);
