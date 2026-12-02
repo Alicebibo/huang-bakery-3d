@@ -340,11 +340,11 @@ for(const [x,z,r] of [[-.75,0,Math.PI/2],[.75,0,-Math.PI/2]]){const ch=new THREE
  for(const [lx,lz] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])add(new THREE.CylinderGeometry(.025,.025,.5,8),M('#3A2A20',{metalness:.5}),lx,.25,lz,ch);}
 bread('cheese',.3,.3,-2.55,.83,.38);
 // 前方右側：藤籃麵包架（兩層）
-const stand=new THREE.Group();stand.position.set(1.55,0,1.25);shopG.add(stand);
+const stand=new THREE.Group();stand.position.set(-3.2,0,-1.15);shopG.add(stand);
 for(const [y,s] of [[.5,1],[1.15,.8]]){add(new THREE.CylinderGeometry(.55*s,.45*s,.25,20,1,true),M('#C9955A',{roughness:.95,side:THREE.DoubleSide}),0,y,0,stand);
  add(new THREE.TorusGeometry(.55*s,.04,8,24),M('#A8743E'),0,y+.125,0,stand).rotation.x=Math.PI/2;add(new THREE.CylinderGeometry(.45*s,.45*s,.02,20),M('#B07A48'),0,y-.12,0,stand);}
 add(new THREE.CylinderGeometry(.04,.04,1.3,8),M('#8E5A32'),0,.65,0,stand);
-bread('bagel_sesame',.42,.4,1.4,.5,1.3);bread('bagel_straw',.42,.4,1.73,.5,1.2);bread('blueberry',.38,.36,1.55,1.15,1.27);
+bread('bagel_sesame',.42,.4,-3.35,.5,-1.1);bread('bagel_straw',.42,.4,-3.02,.5,-1.2);bread('blueberry',.38,.36,-3.2,1.15,-1.13);
 // 角落大盆栽
 for(const [x,z] of [[3.35,-4.7],[-3.35,1.7]]){const g=new THREE.Group();g.position.set(x,0,z);shopG.add(g);
  add(new THREE.CylinderGeometry(.3,.24,.5,16),M('#FFF1DC'),0,.3,0,g);add(new THREE.CylinderGeometry(.04,.05,1.2,8),M('#7A4A28'),0,1.0,0,g);
@@ -683,9 +683,9 @@ const sack=add(new THREE.SphereGeometry(.4,18,14),M('#8E5A32',{roughness:.95}),-
 add(new THREE.TorusGeometry(.1,.04,8,14),M('#E8C07A'),-2.2,5.68,1.2,shopG).rotation.x=Math.PI/2;
 for(const [x,c] of [[-2.35,'#3D8BFF'],[-2.05,'#2EB872']])rbox(.22,.2,.22,.03,M(c),x,5.78,1.2,shopG);
 // 店內櫃台上的小聖誕老公公
-santas.push(santa(shopG,3.0,.1,.45,1.2,-.4,true));
+santas.push(santa(shopG,2.3,.1,.4,1.2,-.3,true));
 // 玩偶旁的小禮物
-for(const [x,z,c,w] of [[3.6,-.05,'#2EB872',.3],[2.3,.95,'#3D8BFF',.26],[3.55,1.1,'#FFC83D',.22]])rbox(w,w*.85,w,.03,M(c),x,.1+w*.425,z,shopG);
+for(const [x,z,c,w] of [[2.95,-.3,'#2EB872',.3],[1.6,.1,'#3D8BFF',.26],[1.75,.95,'#FFC83D',.22]])rbox(w,w*.85,w,.03,M(c),x,.1+w*.425,z,shopG);
 // 屋頂積雪
 rbox(9.0,.1,D+1.0,.05,M('#FFFFFF',{roughness:.9}),0,4.78,ZC,shopG);
 for(let i=0;i<22;i++){const x=-4.4+i*.42;add(new THREE.SphereGeometry(.09+((i*7)%3)*.03,10,8),M('#FFFFFF',{roughness:.9}),x,4.68,ZC+(D+1.2)/2+.02,shopG,false).scale.y=1.4;}
@@ -716,7 +716,7 @@ function snowman(x,z,s,ry){const g=new THREE.Group();g.position.set(x,0,z);g.sca
  for(const sx of [-1,1]){const a=add(new THREE.CylinderGeometry(.018,.018,.5,6),M('#7A4A28'),sx*.42,1.12,0,g,false);a.rotation.z=sx*-1.0;}}
 snowman(-6.1,5.6,1.05,.6);snowman(-7.1,1.2,.9,.9);
 // 店內：小聖誕樹、櫃台聖誕襪
-{const t=new THREE.Group();t.position.set(3.4,0,-.7);shopG.add(t);
+{const t=new THREE.Group();t.position.set(3.0,0,1.35);t.scale.setScalar(1.15);shopG.add(t);
  add(new THREE.CylinderGeometry(.22,.18,.3,14),redM,0,.15,0,t);
  [[.55,.7,.35],[.42,.6,.8],[.28,.5,1.2]].forEach(([r,h,y])=>add(new THREE.ConeGeometry(r,h,12),M('#2E7D4F',{flatShading:true}),0,y+h/2,0,t));
  for(let i=0;i<14;i++){const yy=.45+i*.08,a=i*2.1,r=.5-(yy-.35)*.32;add(new THREE.SphereGeometry(.045,8,6),[redM,goldM,M('#3D8BFF')][i%3],Math.cos(a)*r,yy,Math.sin(a)*r,t,false);}
@@ -731,7 +731,7 @@ function updXmas2(T){
 const VIEWS={
  front:{p:[11,7.2,15.5],t:[0,1.9,0],tP:[-.6,1.7,.6],min:4,max:30,fov:40,fovP:40},
  window:{p:[-2,1.72,6.4],t:[-2,1.8,2],min:1.5,max:34,fov:40,fovP:52},
- inside:{p:[.4,2.8,6.5],t:[0,1.45,-2.0],tP:[1.35,1.35,-1.4],min:1,max:13,fov:52,fovP:74},
+ inside:{p:[.4,2.8,6.5],t:[0,1.45,-2.0],tP:[1.7,1.35,-1.4],min:1,max:13,fov:52,fovP:74},
 };
 // 娃娃屋剖面：走進店裡時隱藏前牆與門口人物
 const frontParts=shopG.children.filter(o=>o.position.z>=FZ-.45||o.userData.front);
